@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>QuizForge</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(135deg, #ff3c00, #ff8800);
+    color: white;
+    margin: 0;
+    text-align: center;
+}
+
+.app { max-width: 650px; margin:auto; padding:20px; }
+
+h1 { animation: bounce 1s infinite alternate; }
+
+@keyframes bounce {
+    from {transform: translateY(0);}
+    to {transform: translateY(-8px);}
+}
+
+input, button {
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    margin: 5px;
+}
+
+button {
+    background: white;
+    color: #ff3c00;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover { transform: scale(1.1); }
+
+.card {
+    background: rgba(0,0,0,0.3);
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 15px;
+    animation: pop 0.3s ease;
+}
+
+@keyframes pop {
+    from {transform: scale(0.8); opacity:0;}
+    to {transform: scale(1); opacity:1;}
+}
+
+.plan {
+    padding:20px;
+    border-radius:15px;
+    width:200px;
+    cursor:pointer;
+    display:inline-block;
+    margin:10px;
+}
+
+.free { background: rgba(0,0,0,0.4); }
+.premium { background: linear-gradient(135deg,#ff0000,#ff8800); }
+
+.glow {
+    border:3px solid white;
+    box-shadow:0 0 15px white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+    <h1>🔥 QuizForge</h1>
+    <p>Study smarter, not harder</p>
+
+    <!-- SUBSCRIPTION -->
+    <div>
+        <div id="freeCard" class="plan free" onclick="selectPlan('Free')">
+            <h3>Free</h3>
+            <h2>$0</h2>
+            <p>✔ Basic quizzes</p>
+        </div>
+
+        <div id="premiumCard" class="plan premium" onclick="selectPlan('Premium')">
+            <h3>Premium ⭐</h3>
+            <h2>$5/month</h2>
+            <p>✔ Unlimited quizzes</p>
+        </div>
+    </div>
+
+    <!-- STATS -->
+    <p>⭐ XP: <span id="xp">0</span> | 🔥 Streak: <span id="streak">0</span> | 🏆 Level: <span id="level">1</span></p>
+
+    <div style="background:black;border-radius:10px;margin:10px;">
+        <div id="xpBar" style="height:10px;width:0%;background:lime;"></div>
+    </div>
+
+    <p>🏆 Badges: <span id="badges">None</span></p>
+
+    <!-- MODES -->
+    <button onclick="setMode('learn')">📘 Learn Mode</button>
+    <button onclick="setMode('game')">🎮 Game Mode</button>
+<div>
+    <button onclick="setDifficulty('easy')">🟢 Easy</button>
+    <button onclick="setDifficulty('medium')">🟡 Medium</button>
+    <button onclick="setDifficulty('hard')">🔴 Hard</button>
+</div>
+    <!-- QUIZ -->
+    <br>
+    <input id="topic" placeholder="grade 11 marketing">
+    <button onclick="startQuiz()">Start Quiz</button>
+
+    <div id="quiz"></div>
+    <div id="score"></div>
+</div>
+
+<script>
+
+let questions = [];
+let index = 0;
+let score = 0;
+let xp = 0;
+let level = 1;
+let streak = 0;
+let mode = "learn";
+let difficulty = "easy";
+let badges = [];
+
+function selectPlan(plan) {
+    document.getElementById("freeCard").classList.remove("glow");
+    document.getElementById("premiumCard").classList.remove("glow");
+
+    if(plan==="Free"){
+        document.getElementById("freeCard").classList.add("glow");
+        alert("Free selected");
+    } else {
+        document.getElementById("premiumCard").classList.add("glow");
+        alert("Premium selected 🚀");
+    }
+}
+
+function setMode(m){
+    mode = m;
+    alert(m==="learn" ? "Learn Mode ON" : "Game Mode ON");
+}
+
+function startQuiz(){
+    const topic = document.getElementById("topic").value.toLowerCase();
+
+    score=0;
+    index=0;
+
+    if(topic.includes("marketing")){
+
+    const bank = [
+        {q:"What are the 4Ps?",a:["Product, Price, Place, Promotion","Other","Other","Other"],c:"Product, Price, Place, Promotion",ex:"The 4Ps are the foundation of marketing."},
+        {q:"What is a target market?",a:["Specific group of customers","Everyone","Stores","Ads"],c:"Specific group of customers",ex:"A target market is the group a business focuses on."},
+        {q:"What is branding?",a:["Creating identity","Pricing","Location","Ads"],c:"Creating identity",ex:"Branding builds recognition and trust."},
+        {q:"What is demographic segmentation?",a:["Age, gender, income","Location","Lifestyle","Ads"],c:"Age, gender, income",ex:"Demographics divide customers by measurable traits."},
+        {q:"What is geographic segmentation?",a:["Location","Age","Income","Lifestyle"],c:"Location",ex:"Groups customers by location."},
+        {q:"What is psychographic segmentation?",a:["Lifestyle and interests","Age","Income","Location"],c:"Lifestyle and interests",ex:"Focuses on personality and lifestyle."},
+        {q:"What is competition?",a:["Other businesses","Customers","Employees","Ads"],c:"Other businesses",ex:"Competition is rival businesses."},
+        {q:"What is a competitive advantage?",a:["What makes you better","Lower price only","Ads","Location"],c:"What makes you better",ex:"It helps a business stand out."},
+        {q:"What is demand?",a:["Willingness and ability to buy","Supply","Ads","Price"],c:"Willingness and ability to buy",ex:"Demand is how much people want a product."},
+        {q:"What is supply?",a:["Amount available","Demand","Ads","Price"],c:"Amount available",ex:"Supply is how much exists."}
+    ];
+
+   const easy = [
+    {q:"What are the 4Ps?",a:["Product, Price, Place, Promotion","Other","Other","Other"],c:"Product, Price, Place, Promotion",ex:"Core marketing mix."},
+    {q:"What is a target market?",a:["Specific group","Everyone","Stores","Ads"],c:"Specific group",ex:"Who you sell to."}
+];
+
+const medium = [
+    {q:"What is demographic segmentation?",a:["Age, gender, income","Location","Lifestyle","Ads"],c:"Age, gender, income",ex:"Measured traits."},
+    {q:"What is branding?",a:["Identity","Price","Place","Ads"],c:"Identity",ex:"Creates recognition."}
+];
+
+const hard = [
+    {q:"Why is the marketing mix important?",a:["It balances strategy","It lowers cost","It removes competition","It replaces branding"],c:"It balances strategy",ex:"All 4Ps must work together."},
+    {q:"What is a competitive advantage?",a:["Unique strength","Lower price only","Ads","Location"],c:"Unique strength",ex:"Helps you outperform competitors."}
+];
+
+let pool;
+
+if(difficulty==="easy") pool = easy;
+else if(difficulty==="medium") pool = medium;
+else pool = hard;
+
+questions = [];
+
+for(let i=0;i<20;i++){
+    let random = pool[Math.floor(Math.random()*pool.length)];
+    questions.push(random);
+}
+
+    // 🔥 INFINITE GENERATION
+    for (let i = 0; i < 20; i++) {
+        let random = bank[Math.floor(Math.random() * bank.length)];
+        questions.push(random);
+    }
+}
+
+    showQuestion();
+}
+
+function showQuestion(){
+    if(index>=questions.length){
+        document.getElementById("quiz").innerHTML="<h2>🎉 Finished!</h2>";
+        document.getElementById("score").innerHTML="Score: "+score+"/"+questions.length;
+        return;
+    }
+
+    let q=questions[index];
+
+    document.getElementById("quiz").innerHTML=`
+        <div class="card">
+            <h3>${q.q}</h3>
+            ${q.a.map(ans=>`<button onclick="answer('${ans}','${q.c}','${q.ex}')">${ans}</button>`).join("")}
+        </div>
+    `;
+}
+
+function answer(ans,correct,ex){
+    let xpGain = streak>=3 ? 20 : 10;
+
+    if(ans===correct){
+        score++;
+        xp+=xpGain;
+        streak++;
+
+        if(streak===3) addBadge("🔥 On Fire");
+        if(xp>=100) addBadge("💯 XP Master");
+
+        if(xp>=level*50){
+            level++;
+            alert("🎉 LEVEL UP!");
+        }
+
+        alert("🔥 Correct! +"+xpGain+" XP");
+    } else {
+        streak=0;
+        alert("❌ Wrong!");
+    }
+
+    updateUI();
+
+    if(mode==="learn"){
+        alert("📘 "+ex);
+    }
+
+    index++;
+    showQuestion();
+}
+
+function addBadge(b){
+    if(!badges.includes(b)){
+        badges.push(b);
+        alert("🏆 New Badge: "+b);
+    }
+}
+
+function updateUI(){
+    document.getElementById("xp").innerText=xp;
+    document.getElementById("streak").innerText=streak;
+    document.getElementById("level").innerText=level;
+    document.getElementById("badges").innerText=badges.join(", ") || "None";
+
+    let percent=(xp%50)/50*100;
+    document.getElementById("xpBar").style.width=percent+"%";
+}
+function updateUI(){
+function setDifficulty(d){
+    difficulty = d;
+    alert("Difficulty: " + d.toUpperCase());
+}
+</script>
+
+</body>
+</html>
